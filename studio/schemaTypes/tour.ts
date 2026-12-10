@@ -45,6 +45,20 @@ export default defineType({
 		defineField({ name: 'highlights', title: 'Highlights', type: 'array', of: [{ type: 'string' }] }),
 		defineField({ name: 'includes', title: 'Includes', type: 'array', of: [{ type: 'string' }] }),
 		defineField({ name: 'popular', title: 'Popular?', type: 'boolean' }),
+		defineField({
+			name: 'available',
+			title: 'Available for booking?',
+			type: 'boolean',
+			initialValue: true,
+			description: 'Leave ON for tours people can book. Switch OFF when the tour cannot be booked right now. Visitors will see "Not available" with your note below, and nobody can book it.'
+		}),
+		defineField({
+			name: 'unavailableNote',
+			title: 'Why is it unavailable? (shown to visitors)',
+			type: 'string',
+			description: 'Example: "Fully booked until March 2027" or "Not running during the rainy season". Only shown when "Available for booking?" is OFF.',
+			hidden: ({ document }) => document?.available !== false
+		}),
 		defineField({ name: 'seo', title: 'SEO', type: 'seo' })
 	],
 	preview: {

@@ -74,8 +74,10 @@ export async function buildVerifiedBooking(body: any, countryCode: string) {
 
 	const slugs = [...new Set(requested.map((t) => cleanText(t?.id, 200)).filter(Boolean))];
 
-	const found = await sanityClient.fetch<{ id: string; title: string; price: number }[]>(
-		`*[_type == "tour" && slug.current in $slugs]{ "id": slug.current, title, price }`,
+	const found = await sanityClient.fetch<
+		{ id: string; title: string; price: number; available?: boolean; unavailableNote?: string }[]
+	>(
+		`*[_type == "tour" && slug.current in $slugs]{ "id": slug.current, title, price, available, unavailableNote }`,
 		{ slugs }
 	);
 
@@ -99,6 +101,12 @@ export async function buildVerifiedBooking(body: any, countryCode: string) {
 
 		if (!tour || typeof tour.price !== 'number' || tour.price <= 0) {
 			throw new BookingValidationError('One of your selected tours is no longer available.');
+		}
+
+		// Only an explicit "no" blocks a tour, so existing tours stay bookable.
+		if (tour.available === false) {
+			const why = tour.unavailableNote ? ` ${tour.unavailableNote}` : '';
+			throw new BookingValidationError(`${tour.title} is not available for booking right now.${why}`);
 		}
 
 		tours.push({

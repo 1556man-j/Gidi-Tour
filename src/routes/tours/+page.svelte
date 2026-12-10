@@ -263,8 +263,8 @@
 				><ShieldCheck class="h-6 w-6 text-[#5C9B19]" aria-hidden="true" />Secure checkout</span
 			>
 			<span class="flex items-center gap-2"
-				><CreditCard class="h-6 w-6 text-[#5C9B19]" aria-hidden="true" />Book with a deposit, pay
-				the rest later</span
+				><CreditCard class="h-6 w-6 text-[#5C9B19]" aria-hidden="true" />Pay once, in full,
+				at checkout</span
 			>
 			<span class="flex items-center gap-2"
 				><TrendingUp class="h-6 w-6 text-[#5C9B19]" aria-hidden="true" />Prices shown per person,
@@ -304,6 +304,14 @@
 							/>
 						{/if}
 
+						{#if tour.available === false}
+							<span
+								class="absolute bottom-4 left-4 rounded-full bg-[#17200f]/85 px-3 py-1 text-[11px] font-bold uppercase tracking-[.14em] text-white shadow"
+							>
+								Not available
+							</span>
+						{/if}
+
 						{#if tour.popular}
 							<span
 								class="absolute left-4 top-4 rounded-full bg-[#F98315] px-3 py-1 text-[11px] font-bold uppercase tracking-[.14em] text-white shadow"
@@ -333,6 +341,9 @@
 						<h3 class="font-bold text-2xl leading-snug text-[#17200f]">
 							{tour.title}
 						</h3>
+						{#if tour.available === false && tour.unavailableNote}
+							<p class="mt-1 text-sm font-bold text-[#F98315]">{tour.unavailableNote}</p>
+						{/if}
 
 						<!-- SUMMARY: MAX 2 LINES -->
 						<p

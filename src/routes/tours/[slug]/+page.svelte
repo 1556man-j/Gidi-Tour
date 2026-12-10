@@ -62,10 +62,12 @@
 	}
 
 	function handleAddToTour(): void {
+		if (tour.available === false) return;
 		tourStore.toggle(buildTourListItem());
 	}
 
 	function handleBookNow(): void {
+		if (tour.available === false) return;
 		const item = buildTourListItem();
 		if (tourStore.has(tour.slug.current)) {
 			tourStore.updateTravelers(tour.slug.current, travelers);
@@ -248,8 +250,8 @@
 			>
 				<ShieldCheck class="h-6 w-6 shrink-0 text-[#5C9B19]" aria-hidden="true" />
 				<p class="text-base leading-relaxed text-[#17200f]/70">
-					Secure a spot with a deposit; pay the balance before departure. Full cancellation terms
-					are confirmed in writing before you pay anything.
+					Your booking is confirmed when you pay in full at checkout. Full cancellation terms are
+					confirmed in writing before you pay anything.
 				</p>
 			</div>
 			<TourReviews {reviews} {form} />
@@ -326,6 +328,19 @@
 					</div>
 				</div>
 
+				{#if tour.available === false}
+					<div class="mt-6 rounded-2xl border border-[#F98315]/30 bg-[#F98315]/10 p-5 text-center">
+						<p class="text-base font-bold text-[#17200f]">Not available right now</p>
+						{#if tour.unavailableNote}
+							<p class="mt-1 text-sm leading-relaxed text-[#17200f]/70">{tour.unavailableNote}</p>
+						{/if}
+						<a href="/tours" class="mt-3 inline-block text-sm font-bold text-[#5C9B19] hover:text-[#F98315]">See other tours</a>
+					</div>
+				{:else}
+				<p class="mt-6 flex items-center justify-center gap-2 text-sm font-bold text-[#5C9B19]">
+					<Check class="h-4 w-4" aria-hidden="true" />
+					Available for booking
+				</p>
 				<button
 					type="button"
 					onclick={handleAddToTour}
@@ -354,6 +369,7 @@
 				<p class="mt-3 text-center text-sm text-[#17200f]/0">
 					No payment taken yet — you'll review everything first.
 				</p>
+				{/if}
 			</div>
 		</div>
 	</div>

@@ -266,6 +266,11 @@
 								View tour
 								<ArrowUpRight class="h-4 w-4" aria-hidden="true" />
 							</a>
+							{#if tour.available === false}
+								<span class="flex flex-1 items-center justify-center rounded-full bg-[#F98315]/10 px-4 py-2.5 text-center text-sm font-bold text-[#F98315]">
+									Not available{tour.unavailableNote ? ` · ${tour.unavailableNote}` : ''}
+								</span>
+							{:else}
 							<button
 								type="button"
 								aria-label={isAdded
@@ -290,6 +295,7 @@
 								Book
 								<ArrowUpRight class="h-4 w-4" aria-hidden="true" />
 							</button>
+							{/if}
 						</div>
 					</div>
 				{/each}

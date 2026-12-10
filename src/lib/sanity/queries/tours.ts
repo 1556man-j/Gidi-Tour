@@ -18,6 +18,9 @@ export interface SanityTour {
 	highlights?: string[];
 	includes?: string[];
 	popular?: boolean;
+	/** Missing or true means bookable. Only an explicit false blocks booking. */
+	available?: boolean;
+	unavailableNote?: string;
 	seo?: {
 		metaTitle?: string;
 		metaDescription?: string;
@@ -38,6 +41,8 @@ export interface DestinationTour {
 	popular?: boolean;
 	rating?: number;
 	reviewCount?: number;
+	available?: boolean;
+	unavailableNote?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -122,7 +127,7 @@ export async function getToursForDestination(countrySlug: string): Promise<Desti
 	const [tours, stats]: [DestinationTour[], ReviewStats] = await Promise.all([
 		sanityClient.fetch(
 			`*[_type == "tour" && countrySlug == $countrySlug] | order(popular desc, title asc){
-				_id, title, slug, country, countrySlug, price, image, duration, summary, popular, rating, reviewCount
+				_id, title, slug, country, countrySlug, price, image, duration, summary, popular, rating, reviewCount, available, unavailableNote
 			}`,
 			{ countrySlug }
 		),

@@ -212,6 +212,12 @@
 						photo.
 					</p>
 					<p class="mt-4 leading-7 text-[#17200f]/65">
+						If you allow notifications, we store a notification token for your phone so we can
+						send you alerts about your messages, bookings and upcoming trips, and, only if you
+						switch on "Offers and news" in the app, occasional news about new tours. You can turn
+						notifications off in your phone's settings at any time.
+					</p>
+					<p class="mt-4 leading-7 text-[#17200f]/65">
 						If the app stops working unexpectedly, it may send us a short technical error report,
 						which includes the app version, your phone's operating system, the screen you were on
 						and the error message. We use these only to fix bugs. We do not use advertising

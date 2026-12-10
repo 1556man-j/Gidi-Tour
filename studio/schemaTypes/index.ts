@@ -18,6 +18,7 @@ import review from './review';
 import gidicareCase from './gidicareCase';
 import gidicareSettings from './gidicareSettings';
 import guide from './guide';
+import announcement from './announcement';
 
 
-export const schemaTypes = [seo, siteSettings, pageSeo, tour, destination, article, faq, contactSubmission, jobPosition, postcard, teamQuote, trustpilotReview, booking, customer, storeproduct, storeOrder, review, gidicareCase, gidicareSettings, guide];
+export const schemaTypes = [seo, siteSettings, pageSeo, tour, destination, article, faq, contactSubmission, jobPosition, postcard, teamQuote, trustpilotReview, booking, customer, storeproduct, storeOrder, review, gidicareCase, gidicareSettings, guide, announcement];
