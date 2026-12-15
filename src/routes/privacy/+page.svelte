@@ -265,9 +265,9 @@
 							</p>
 							<p class="mt-4 text-sm font-bold text-[#17200f]">
 								Gidi Tour Ltd<br />
-								95 Fenham Road<br />
-								London SE15 1AE<br />
-								England
+								123 Kensington High St<br />
+							London W8 5SF<br />
+							United Kingdom
 							</p>
 							<a
 								href="mailto:support@giditour.com"
