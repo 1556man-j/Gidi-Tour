@@ -3,10 +3,12 @@
 
 	let { value } = $props();
 
+	// svelte-ignore state_referenced_locally
 	const imageUrl = value?.asset
 		? urlFor(value).width(1200).auto('format').url()
 		: null;
 
+	// svelte-ignore state_referenced_locally
 	const alt = value?.alt || 'Gidi Tour travel experience';
 </script>
 

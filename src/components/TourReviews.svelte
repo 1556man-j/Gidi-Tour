@@ -13,6 +13,7 @@
 
 	let { reviews, form }: { reviews: Review[]; form: any } = $props();
 
+	// svelte-ignore state_referenced_locally
 	let rating = $state(form?.rating ?? 0);
 	let hover = $state(0);
 	let submitting = $state(false);

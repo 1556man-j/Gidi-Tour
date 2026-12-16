@@ -639,7 +639,7 @@
 		-webkit-overflow-scrolling: touch;
 	}
 	.dest-track::-webkit-scrollbar {
-		bold: none;
+		display: none;
 	}
 	.dest-track > a {
 		scroll-snap-align: start;

@@ -22,7 +22,7 @@
 
 {#if isConvertedCurrency}
 		<span class={`${primarySizeClass} font-bold`}>
-			{currency.symbol}{convertedAmount.toLocaleString()}{suffix}
+			{currency.symbol}{(convertedAmount ?? 0).toLocaleString()}{suffix}
 		</span>
 {:else}
 	<span class={`${primarySizeClass} font-bold text-[#17200f]`}>

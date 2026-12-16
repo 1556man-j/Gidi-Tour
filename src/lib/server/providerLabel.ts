@@ -6,6 +6,8 @@ export function providerLabel(method: string | undefined | null): string {
 			return 'dLocal';
 		case 'giftcard':
 			return 'Gidi Tour gift card';
+		case 'free':
+			return 'Free order';
 		case 'stripe':
 			return 'Stripe';
 		default:

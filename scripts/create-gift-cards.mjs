@@ -6,7 +6,7 @@
 // Put the card pictures in scripts/gift-card-images/ with these names:
 //   nigeria.png ghana.png kenya.png tanzania.png rwanda.png egypt.png morocco.png south-africa.png united-kingdom.png
 // A card whose picture is missing is still created; add its image in Studio afterwards.
-// Running it again is safe: cards that already exist (same slug) are skipped.
+// Running it again is safe: cards that already exist {same slug} are skipped.
 
 import { createClient } from '@sanity/client';
 import fs from 'node:fs/promises';

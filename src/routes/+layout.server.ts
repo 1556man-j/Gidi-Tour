@@ -5,6 +5,20 @@ import { dev } from '$app/environment';
 import { getPaymentProvider } from '$lib/server/paymentRouter';
 import { getCustomerProfile } from '$lib/sanity/queries/customer';
 
+// What the pages read from the signed-in customer's profile (every field is optional).
+interface CustomerForPages {
+	name?: string;
+	email?: string;
+	nationality?: string;
+	dateOfBirth?: string;
+	phoneDialCode?: string;
+	phoneNumber?: string;
+	address?: Record<string, any>;
+	emergencyContact?: Record<string, any>;
+	travelNotes?: string;
+	avatarUrl: string | null;
+}
+
 export const load: LayoutServerLoad = async (event) => {
 	const { cookies, getClientAddress, url } = event;
 
@@ -54,7 +68,7 @@ export const load: LayoutServerLoad = async (event) => {
 
 	const paymentProvider = getPaymentProvider(countryCode, session?.user?.email);
 
-	let customer = null;
+	let customer: CustomerForPages | null = null;
 	if (session?.user?.id) {
 		const profile = await getCustomerProfile(session.user.id);
 		if (profile) {

@@ -25,7 +25,7 @@ export const load: PageServerLoad = async (event) => {
 		throw error(404, 'Booking not found');
 	}
 
-	const downloadLinks = await buildDownloadLinks(event.url.origin, storeOrder);
+	const downloadLinks = await buildDownloadLinks(event.url.origin, storeOrder as Parameters<typeof buildDownloadLinks>[1]);
 
 	return { booking: null, storeOrder, downloadLinks };
 };

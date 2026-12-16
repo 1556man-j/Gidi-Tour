@@ -396,8 +396,8 @@
 
 {#if openCity !== null && country.cities}
 	<CityGallery
-		cityName={country.cities[openCity].name}
-		blurb={country.cities[openCity].blurb}
+		cityName={country.cities[openCity].name ?? ''}
+		blurb={country.cities[openCity].blurb ?? ''}
 		images={cityGalleryUrls(country.cities[openCity].gallery)}
 		onClose={() => (openCity = null)}
 	/>

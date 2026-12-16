@@ -25,6 +25,7 @@
 	let error = $state('');
 	let added = $state(false);
 
+	const tierInfo = $derived(GIFT_TIERS_USD.find((t) => t.amount === tier));
 	const amountUsd = $derived(tier === 'custom' ? Math.floor(Number(customAmount)) : tier);
 	const amountOk = $derived(
 		Number.isFinite(amountUsd) && amountUsd >= GIFT_MIN_USD && amountUsd <= GIFT_MAX_USD
@@ -119,6 +120,13 @@
 			Custom
 		</button>
 	</div>
+
+	{#if tierInfo}
+		<p class="mt-3 text-sm text-[#17200f]/70">
+			<strong class="text-[#17200f]">{tierInfo.name}.</strong>
+			{tierInfo.use}.
+		</p>
+	{/if}
 
 	{#if tier === 'custom'}
 		<label class="mt-3 block text-sm font-semibold text-[#17200f]">

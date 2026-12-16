@@ -14,7 +14,7 @@
 
 	const ptComponents = {
 		block: { h3: PtH3, blockquote: PtQuote, normal: PtParagraph }
-	};
+	} as any;
 
 	const item = $derived(data.item);
 

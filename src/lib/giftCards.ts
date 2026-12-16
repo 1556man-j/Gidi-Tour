@@ -3,11 +3,11 @@
 // currency every tour and store price is set in), fixed at the moment of purchase.
 
 export const GIFT_TIERS_USD = [
-	{ amount: 25, name: 'Gidi Starter' },
-	{ amount: 50, name: 'Taste of Gidi' },
-	{ amount: 117, name: 'Local Explorer' },
-	{ amount: 260, name: 'Go Curious' },
-	{ amount: 500, name: 'The Grand Journey' }
+	{ amount: 25, name: 'Gidi Starter', use: 'A small gift: a magazine, a guide or merch' },
+	{ amount: 50, name: 'Taste of Gidi', use: 'A food experience, or a magazine and tote bundle' },
+	{ amount: 117, name: 'Local Explorer', use: 'Matches the Ghana tour starting price' },
+	{ amount: 260, name: 'Go Curious', use: 'Matches the Kenya tour starting price' },
+	{ amount: 500, name: 'The Grand Journey', use: 'Weddings, anniversaries and private tours' }
 ] as const;
 
 export const GIFT_MIN_USD = 20;

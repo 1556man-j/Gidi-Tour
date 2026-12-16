@@ -279,7 +279,7 @@ async function latestFlutterwave(kind: 'booking' | 'order' | 'donation', id: str
 // The confirmation pages and the app's status checks call these.
 // ---------------------------------------------------------------------------
 
-export async function reconcileBooking(booking: any) {
+async function reconcileBookingLoose(booking: any): Promise<any> {
 	if (!booking) return booking;
 	if (booking.paymentMethod === 'dlocal') return reconcileDlocalBooking(booking);
 	if (booking.paymentMethod !== 'flutterwave' || booking.paymentStatus !== 'pending') return booking;
@@ -294,7 +294,7 @@ export async function reconcileBooking(booking: any) {
 	return (await getBookingStatus(booking._id)) ?? booking;
 }
 
-export async function reconcileOrder(order: any, origin: string) {
+async function reconcileOrderLoose(order: any, origin: string): Promise<any> {
 	if (!order) return order;
 	if (order.paymentMethod === 'dlocal') return reconcileDlocalOrder(order, origin);
 	if (order.paymentMethod !== 'flutterwave' || order.paymentStatus !== 'pending') return order;
@@ -309,7 +309,7 @@ export async function reconcileOrder(order: any, origin: string) {
 	return (await getOrderStatus(order._id)) ?? order;
 }
 
-export async function reconcileDonation(donation: any) {
+async function reconcileDonationLoose(donation: any): Promise<any> {
 	if (!donation) return donation;
 	if (donation.paymentMethod === 'dlocal') return reconcileDlocalDonation(donation);
 	if (donation.paymentMethod !== 'flutterwave' || donation.paymentStatus !== 'pending') return donation;
@@ -322,4 +322,18 @@ export async function reconcileDonation(donation: any) {
 	}
 
 	return (await getDonationStatus(donation._id)) ?? donation;
+}
+
+// Typed wrappers: they hand back the same type they were given, so a page that already
+// checked "not null" keeps that knowledge after the call.
+export async function reconcileBooking<T>(booking: T): Promise<T> {
+	return (await reconcileBookingLoose(booking)) as T;
+}
+
+export async function reconcileOrder<T>(order: T, origin: string): Promise<T> {
+	return (await reconcileOrderLoose(order, origin)) as T;
+}
+
+export async function reconcileDonation<T>(donation: T): Promise<T> {
+	return (await reconcileDonationLoose(donation)) as T;
 }

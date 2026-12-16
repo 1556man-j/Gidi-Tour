@@ -49,9 +49,12 @@
 		}).format(amount);
 	}
 
+	// svelte-ignore state_referenced_locally
 	let selected = $state<number | 'custom'>(presets[2] ?? presets[0]);
 	let custom = $state('');
+	// svelte-ignore state_referenced_locally
 	let name = $state(customer?.name ?? '');
+	// svelte-ignore state_referenced_locally
 	let email = $state(customer?.email ?? '');
 	let message = $state('');
 	let anonymous = $state(false);

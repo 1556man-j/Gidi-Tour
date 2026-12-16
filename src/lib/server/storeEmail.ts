@@ -20,7 +20,7 @@ interface StoreOrderEmailInput {
 	subtotal: number;
 	amountCharged?: number;
 	currency?: string;
-	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard' | 'free';
 	shipping?: {
 		address: string;
 		city: string;
@@ -63,7 +63,7 @@ function getItemList(items: StoreOrderEmailItem[]): string {
 						<strong>${escapeHtml(item.title)}</strong>
 						${item.variant ? `<span style="color:#777;"> · ${escapeHtml(item.variant)}</span>` : ''}
 						<span style="color:#777;"> · Qty ${escapeHtml(item.quantity)}</span>
-						<span style="color:#777;"> · ${escapeHtml(item.category === 'magazine' ? 'Digital issue' : 'Merchandise')}</span>
+						<span style="color:#777;"> · ${escapeHtml(item.category === 'magazine' ? 'Digital issue' : item.category === 'giftcard' ? 'Digital gift card, sent by email' : 'Merchandise')}</span>
 					</td>
 				</tr>
 			`

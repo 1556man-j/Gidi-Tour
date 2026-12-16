@@ -96,7 +96,7 @@ export async function createPendingBooking(input: BookingInput) {
 			.single()
 	);
 
-	return { _id: row.id as string };
+	return { _id: row!.id as string };
 }
 
 export async function markBookingPaid(

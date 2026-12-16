@@ -44,6 +44,15 @@ export default defineType({
 		}),
 
 		defineField({
+			name: 'tags',
+			title: 'Tags',
+			description: 'For gift cards: the country name, region, gift, travel.',
+			type: 'array',
+			of: [{ type: 'string' }],
+			options: { layout: 'tags' }
+		}),
+
+		defineField({
 			name: 'description',
 			title: 'Description',
 			type: 'text',

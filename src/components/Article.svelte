@@ -11,7 +11,7 @@
 
 	const storyList = $derived(articles.slice(0, 5));
 
-	let storyTrack: HTMLDivElement | undefined;
+	let storyTrack = $state<HTMLDivElement | undefined>();
 
 	function scrollStories(dir: number) {
 		const track = storyTrack;

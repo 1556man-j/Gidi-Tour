@@ -42,7 +42,7 @@ export async function createPendingDonation(input: DonationInput) {
 			.single()
 	);
 
-	return { _id: row.id as string };
+	return { _id: row!.id as string };
 }
 
 export async function getDonationStatus(donationId: string) {

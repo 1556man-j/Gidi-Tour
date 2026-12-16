@@ -76,7 +76,7 @@ export async function createPendingOrder(input: StoreOrderInput) {
 			.single()
 	);
 
-	return { _id: row.id as string };
+	return { _id: row!.id as string };
 }
 
 export async function markOrderPaid(

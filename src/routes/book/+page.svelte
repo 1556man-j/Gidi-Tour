@@ -158,9 +158,12 @@
 	// TRAVELER DETAILS (auto-filled from the saved profile, still editable)
 	// =========================================================
 
+	// svelte-ignore state_referenced_locally
 	const customer = data.customer;
 
+	// svelte-ignore state_referenced_locally
 	let name = $state(customer?.name ?? data.session?.user?.name ?? '');
+	// svelte-ignore state_referenced_locally
 	let email = $state(customer?.email ?? data.session?.user?.email ?? '');
 	let phone = $state([customer?.phoneDialCode, customer?.phoneNumber].filter(Boolean).join(' '));
 	let travelingFrom = $state(

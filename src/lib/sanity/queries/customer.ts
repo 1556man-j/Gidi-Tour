@@ -59,7 +59,7 @@ export async function createCustomer(input: {
 			.single()
 	);
 
-	return { _id: row.id as string };
+	return { _id: row!.id as string };
 }
 
 // Explicit column list: password_hash is deliberately NOT included.

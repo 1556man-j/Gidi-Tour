@@ -21,7 +21,7 @@
 			blockquote: PtQuote,
 			normal: PtParagraph
 		}
-	};
+	} as any;
 
 	const product = $derived(data.product);
 	const currency = $derived(data.currency);
