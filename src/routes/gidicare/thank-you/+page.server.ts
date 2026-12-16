@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getDonationStatus } from '$lib/server/donations';
-import { reconcileDlocalDonation } from '$lib/server/paymentSettlement';
+import { reconcileDonation } from '$lib/server/paymentSettlement';
 import { getGidiCareCaseTitle } from '$lib/sanity/queries/gidicare';
 import type { PageServerLoad } from './$types';
 
@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	// If dLocal sent the donor back before its confirmation arrived, ask dLocal directly.
 	// Coming back to the site never marks anything as paid by itself.
-	donation = await reconcileDlocalDonation(donation);
+	donation = await reconcileDonation(donation);
 
 	const caseTitle = donation.caseSlug ? await getGidiCareCaseTitle(donation.caseSlug) : undefined;
 

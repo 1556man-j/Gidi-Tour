@@ -1,11 +1,12 @@
 import { Resend } from 'resend';
+import { providerLabel } from '$lib/server/providerLabel';
 import { RESEND_API_KEY, RESEND_FROM_EMAIL, BOOKING_NOTIFICATION_EMAIL } from '$env/static/private';
 
 const resend = new Resend(RESEND_API_KEY);
 
 interface StoreOrderEmailItem {
 	title: string;
-	category: 'magazine' | 'merchandise';
+	category: 'magazine' | 'merchandise' | 'giftcard';
 	price: number;
 	quantity: number;
 	variant?: string;
@@ -19,7 +20,7 @@ interface StoreOrderEmailInput {
 	subtotal: number;
 	amountCharged?: number;
 	currency?: string;
-	paymentMethod: 'stripe' | 'dlocal';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard';
 	shipping?: {
 		address: string;
 		city: string;
@@ -198,7 +199,7 @@ export async function sendStoreOrderConfirmationEmails(order: StoreOrderEmailInp
 						${escapeHtml(paymentAmount)}
 					</div>
 					<div style="margin-top:8px;font-size:13px;color:#c7cfc1;">
-						Paid securely via ${escapeHtml(order.paymentMethod)}
+						Paid securely via ${escapeHtml(providerLabel(order.paymentMethod))}
 					</div>
 				</div>
 
@@ -274,7 +275,7 @@ export async function sendStoreOrderConfirmationEmails(order: StoreOrderEmailInp
 			<div style="margin-top:20px;padding:20px;background:#17200f;color:#ffffff;border-radius:16px;">
 				<p style="margin:0;color:#F98315;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;">Payment</p>
 				<p style="margin:8px 0 0;font-size:25px;font-weight:800;">${escapeHtml(paymentAmount)}</p>
-				<p style="margin:8px 0 0;color:#c7cfc1;font-size:13px;">Provider: ${escapeHtml(order.paymentMethod)}</p>
+				<p style="margin:8px 0 0;color:#c7cfc1;font-size:13px;">Provider: ${escapeHtml(providerLabel(order.paymentMethod))}</p>
 			</div>
 
 			<h2 style="margin:30px 0 12px;font-size:16px;">Items</h2>

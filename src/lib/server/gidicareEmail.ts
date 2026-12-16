@@ -72,7 +72,7 @@ export async function sendGidiCareDonationEmails(input: GidiCareEmailInput) {
 				<table style="margin-top:24px;width:100%;border-collapse:collapse;font-size:14px;">
 					<tr><td style="padding:8px 0;color:#687064;">Reference</td><td style="padding:8px 0;text-align:right;font-weight:700;">${escapeHtml(input.donationId)}</td></tr>
 					<tr><td style="padding:8px 0;color:#687064;">Amount</td><td style="padding:8px 0;text-align:right;font-weight:700;">${escapeHtml(amount)}</td></tr>
-					<tr><td style="padding:8px 0;color:#687064;">Paid with</td><td style="padding:8px 0;text-align:right;font-weight:700;">${escapeHtml(input.paymentMethod === 'dlocal' ? 'dLocal' : 'Card or wallet (Stripe)')}</td></tr>
+					<tr><td style="padding:8px 0;color:#687064;">Paid with</td><td style="padding:8px 0;text-align:right;font-weight:700;">${escapeHtml(input.paymentMethod === 'dlocal' ? 'dLocal' : input.paymentMethod === 'flutterwave' ? 'Flutterwave' : 'Card or wallet (Stripe)')}</td></tr>
 				</table>
 				<p style="margin:24px 0 0;font-size:13px;line-height:1.7;color:#687064;">
 					Please keep this email as your record of the donation. If anything looks wrong, reply to this email and quote the reference.

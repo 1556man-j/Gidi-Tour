@@ -1,12 +1,17 @@
 import { db, unwrap, fromRow } from '$lib/server/supabase';
+import type { GiftDetails } from '$lib/giftCards';
 
 export interface StoreOrderItemInput {
 	id: string; // product slug
-	category: 'magazine' | 'merchandise';
+	category: 'magazine' | 'merchandise' | 'giftcard';
 	title: string;
 	price: number;
 	quantity: number;
 	variant?: string;
+	// Gift cards only
+	gift?: GiftDetails;
+	giftCountry?: string;
+	imageUrl?: string;
 }
 
 export interface StoreOrderInput {
@@ -27,7 +32,11 @@ export interface StoreOrderInput {
 	countryCode?: string;
 	currencyCode?: string;
 
-	paymentMethod: 'stripe' | 'dlocal' | 'free';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard' | 'free';
+
+	// Gift card used to pay (all or part of the order), amount in GBP
+	giftCardId?: string;
+	giftAppliedGbp?: number;
 }
 
 export async function createPendingOrder(input: StoreOrderInput) {
@@ -38,7 +47,10 @@ export async function createPendingOrder(input: StoreOrderInput) {
 		title: item.title,
 		price: item.price,
 		quantity: item.quantity,
-		variant: item.variant
+		variant: item.variant,
+		gift: item.gift,
+		giftCountry: item.giftCountry,
+		imageUrl: item.imageUrl
 	}));
 
 	const row = unwrap(
@@ -55,6 +67,8 @@ export async function createPendingOrder(input: StoreOrderInput) {
 				country_code: input.countryCode ?? null,
 				currency_code: input.currencyCode ?? null,
 				payment_method: input.paymentMethod,
+				gift_card_id: input.giftCardId ?? null,
+				gift_applied_gbp: input.giftAppliedGbp ?? 0,
 				payment_status: 'pending',
 				confirmation_email_sent: false
 			})

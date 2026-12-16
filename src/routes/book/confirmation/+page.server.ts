@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getBookingStatus } from '$lib/sanity/queries/booking';
-import { reconcileDlocalBooking } from '$lib/server/paymentSettlement';
+import { reconcileBooking } from '$lib/server/paymentSettlement';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	// If dLocal sent the customer back before the webhook arrived, ask dLocal
 	// directly. The browser return itself never marks anything as paid.
-	booking = await reconcileDlocalBooking(booking);
+	booking = await reconcileBooking(booking);
 
 	// Send the browser only what this page shows (no phone, notes or other private fields).
 	return {

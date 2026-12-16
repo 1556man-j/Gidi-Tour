@@ -14,6 +14,7 @@ export async function claimPaid(
 		currency: string;
 		stripePaymentIntentId?: string;
 		dlocalPaymentId?: string;
+		flutterwavePaymentId?: string;
 	}
 ): Promise<boolean> {
 	const update: Record<string, unknown> = {
@@ -24,6 +25,7 @@ export async function claimPaid(
 
 	if (details.stripePaymentIntentId) update.stripe_payment_intent_id = details.stripePaymentIntentId;
 	if (details.dlocalPaymentId) update.dlocal_payment_id = details.dlocalPaymentId;
+	if (details.flutterwavePaymentId) update.flutterwave_payment_id = details.flutterwavePaymentId;
 
 	const rows = unwrap(
 		await db.from(table).update(update).eq('id', id).neq('payment_status', 'paid').select('id')
@@ -85,6 +87,20 @@ export async function markByStripeIntent(
 	status: 'refunded' | 'disputed'
 ) {
 	for (const table of ['bookings', 'store_orders', 'donations'] as const) {
+		// A refunded or disputed gift card purchase must stop working.
+		if (table === 'store_orders') {
+			const orders = unwrap(
+				await db
+					.from('store_orders')
+					.select('id')
+					.eq('stripe_payment_intent_id', paymentIntentId)
+					.eq('payment_status', 'paid')
+			) as { id: string }[];
+			for (const order of orders ?? []) {
+				unwrap(await db.from('gift_cards').update({ status: 'void' }).eq('order_id', order.id));
+			}
+		}
+
 		unwrap(
 			await db
 				.from(table)

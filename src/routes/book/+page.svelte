@@ -37,7 +37,7 @@
 
 	const currency = $derived(data.currency);
 	const rate = $derived(data.rate);
-	const paymentProvider = $derived(data.paymentProvider); // 'stripe' | 'dlocal'
+	const paymentProvider = $derived(data.paymentProvider); // 'stripe' | 'flutterwave' | 'dlocal'
 
 	const seoTitle = $derived(
 		data.pageSeo?.metaTitle ?? data.siteSettings?.defaultSeo?.metaTitle ?? 'Gidi Tour'
@@ -288,6 +288,53 @@
 	let stripeBookingId = $state<string | null>(null);
 	let dlocalRedirecting = $state(false);
 
+	// ---- Gift card code ----
+	let giftInput = $state('');
+	let giftApplied = $state<{ code: string; balanceGbp: number } | null>(null);
+	let giftMessage = $state('');
+	let giftChecking = $state(false);
+
+	// Same rule as the server: never leave less than £1 to pay.
+	const giftUse = $derived.by(() => {
+		if (!giftApplied || estimatedTotal === null) return 0;
+		let use = Math.min(giftApplied.balanceGbp, estimatedTotal);
+		if (estimatedTotal - use > 0 && estimatedTotal - use < 1) use = Math.max(0, estimatedTotal - 1);
+		return Math.round(use * 100) / 100;
+	});
+	const toPayGbp = $derived(
+		estimatedTotal === null ? 0 : Math.max(0, Math.round((estimatedTotal - giftUse) * 100) / 100)
+	);
+
+	async function applyGiftCode() {
+		giftMessage = '';
+		if (!giftInput.trim()) return;
+		giftChecking = true;
+		try {
+			const res = await fetch('/api/gift-cards/check', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ code: giftInput })
+			});
+			const result = await res.json();
+			if (!res.ok || !result.valid) {
+				giftApplied = null;
+				giftMessage = result.error ?? 'Could not check that code. Please try again.';
+				return;
+			}
+			giftApplied = { code: giftInput.trim(), balanceGbp: result.balanceGbp };
+		} catch {
+			giftMessage = 'Network error. Please try again.';
+		} finally {
+			giftChecking = false;
+		}
+	}
+
+	function removeGiftCode() {
+		giftApplied = null;
+		giftInput = '';
+		giftMessage = '';
+	}
+
 	async function startPayment(): Promise<void> {
 		error = '';
 
@@ -319,6 +366,7 @@
 						amountGBP: amountDue,
 						convertedAmount,
 						currencyCode: currency.code,
+						giftCode: giftApplied?.code,
 						customerId: data.session?.user?.id
 					})
 				});
@@ -329,10 +377,16 @@
 					return;
 				}
 
+				// A gift card covered the whole booking: it is already confirmed.
+				if (initData.free) {
+					window.location.href = `/book/confirmation?bookingId=${encodeURIComponent(initData.bookingId)}`;
+					return;
+				}
+
 				stripeClientSecret = initData.clientSecret;
 				stripeBookingId = initData.bookingId;
 			} else {
-				const res = await fetch('/api/book/dlocal/init', {
+				const res = await fetch(`/api/book/${paymentProvider}/init`, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({
@@ -341,6 +395,7 @@
 						convertedAmount,
 						currencyCode: currency.code,
 						countryCode: data.countryCode,
+						giftCode: giftApplied?.code,
 						customerId: data.session?.user?.id
 					})
 				});
@@ -348,6 +403,11 @@
 
 				if (!res.ok) {
 					error = initData.error ?? 'Could not start payment.';
+					return;
+				}
+
+				if (initData.free) {
+					window.location.href = `/book/confirmation?bookingId=${encodeURIComponent(initData.bookingId)}`;
 					return;
 				}
 
@@ -1101,7 +1161,56 @@
 								{/if}
 							</div>
 
-							<!-- PAYMENT METHOD (DEMO) -->
+							<!-- GIFT CARD -->
+							{#if !stripeClientSecret && !dlocalRedirecting && estimatedTotal !== null}
+								<div class="mt-6 rounded-2xl border border-black/10 p-5">
+									{#if giftApplied}
+										<div class="flex items-center justify-between text-sm">
+											<span class="text-[#17200f]/60">Gift card {giftApplied.code}</span>
+											<span class="font-bold text-[#5C9B19]">
+												−<Price amountGBP={giftUse} {currency} {rate} size="sm" />
+											</span>
+										</div>
+										<div class="mt-2 flex items-center justify-between text-sm">
+											<span class="font-semibold text-[#17200f]">To pay</span>
+											<span class="font-bold text-[#17200f]">
+												{#if toPayGbp === 0}Nothing{:else}<Price amountGBP={toPayGbp} {currency} {rate} size="sm" />{/if}
+											</span>
+										</div>
+										<button type="button" onclick={removeGiftCode} class="mt-3 text-xs font-bold underline">
+											Remove gift card
+										</button>
+									{:else}
+										<label for="gift-code" class="text-xs font-bold uppercase tracking-wide text-[#17200f]/50">
+											Have a gift card?
+										</label>
+										<div class="mt-2 flex gap-2">
+											<input
+												id="gift-code"
+												type="text"
+												autocomplete="off"
+												autocapitalize="characters"
+												placeholder="GIDI-XX-XXXX-XXXX"
+												bind:value={giftInput}
+												class="min-w-0 flex-1 rounded-2xl border border-black/10 px-4 py-3 text-sm uppercase outline-none focus:border-[#5C9B19]"
+											/>
+											<button
+												type="button"
+												onclick={applyGiftCode}
+												disabled={giftChecking || !giftInput.trim()}
+												class="rounded-2xl bg-[#17200f] px-5 text-sm font-bold text-white disabled:opacity-40"
+											>
+												{giftChecking ? '…' : 'Apply'}
+											</button>
+										</div>
+										{#if giftMessage}
+											<p class="mt-2 text-xs text-[#F98315]" role="alert">{giftMessage}</p>
+										{/if}
+									{/if}
+								</div>
+							{/if}
+
+							<!-- PAYMENT METHOD -->
 							{#if paymentProvider === 'stripe' && stripeClientSecret}
 								<div class="mt-6 rounded-2xl border border-black/10 p-5">
 									<p class="mb-4 text-xs font-bold uppercase tracking-wide text-[#17200f]/50">
@@ -1114,14 +1223,13 @@
 										onError={handleStripeError}
 									/>
 								</div>
-							{:else if paymentProvider === 'dlocal'}
+							{:else if paymentProvider !== 'stripe'}
 								<div class="mt-6 rounded-2xl border border-black/10 p-5">
 									<p class="text-xs font-bold uppercase tracking-wide text-[#17200f]/50">
 										Local payment
 									</p>
 									<p class="mt-2 text-sm text-[#17200f]/60">
-										You'll be redirected to complete payment via your local bank or mobile money
-										provider.
+										You'll be redirected to complete payment by card, bank transfer or mobile money.
 									</p>
 								</div>
 							{/if}
@@ -1169,7 +1277,7 @@
 								{loading ? 'Loading…' : 'Continue to Payment'}
 								<ArrowRight class="h-4 w-4" aria-hidden="true" />
 							</button>
-						{:else if paymentProvider === 'dlocal'}
+						{:else if paymentProvider !== 'stripe'}
 							<button
 								type="button"
 								onclick={startPayment}

@@ -7,7 +7,7 @@ export interface StoreProductVariant {
 
 export interface StoreProduct {
 	_id: string;
-	category: 'magazine' | 'merchandise';
+	category: 'magazine' | 'merchandise' | 'giftcard';
 	title: string;
 	slug: { current: string };
 	image: unknown; // Sanity image ref — pass through urlFor()
@@ -22,6 +22,8 @@ export interface StoreProduct {
 	sku?: string;
 	variants?: StoreProductVariant[];
 	stock?: number;
+	// gift card
+	countryCode?: string;
 }
 
 export interface StoreProductDetail extends StoreProduct {
@@ -46,7 +48,8 @@ const STORE_PRODUCTS_QUERY = /* groq */ `
 		publishDate,
 		sku,
 		variants,
-		stock
+		stock,
+		countryCode
 	}
 `;
 
@@ -70,6 +73,7 @@ const STORE_PRODUCT_BY_SLUG_QUERY = /* groq */ `
 		sku,
 		variants,
 		stock,
+		countryCode,
 		gallery,
 		highlights,
 		details,

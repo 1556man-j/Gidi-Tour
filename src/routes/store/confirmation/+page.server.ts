@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getOrderStatus } from '$lib/sanity/queries/storeOrder';
-import { reconcileDlocalOrder } from '$lib/server/paymentSettlement';
+import { reconcileOrder } from '$lib/server/paymentSettlement';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	// If dLocal sent the customer back before the webhook arrived, ask dLocal
 	// directly. The browser return itself never marks anything as paid.
-	order = await reconcileDlocalOrder(order, url.origin);
+	order = await reconcileOrder(order, url.origin);
 
 	return {
 		orderId,

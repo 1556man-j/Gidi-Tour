@@ -15,7 +15,9 @@ const CSRF_EXEMPT_PATHS = new Set([
 	'/api/store/checkout/dlocal/return',
 	'/api/store/checkout/dlocal/webhook',
 	'/api/gidicare/dlocal/return',
-	'/api/gidicare/dlocal/webhook'
+	'/api/gidicare/dlocal/webhook',
+	'/api/flutterwave/return',
+	'/api/webhooks/flutterwave'
 ]);
 
 // "/API/Book/dlocal/return/" and "/api/book/dlocal/return" are the same route.

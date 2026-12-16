@@ -12,7 +12,8 @@ export default defineType({
 			options: {
 				list: [
 					{ title: 'Gidi Tour Magazine', value: 'magazine' },
-					{ title: 'Travel Merchandise', value: 'merchandise' }
+					{ title: 'Travel Merchandise', value: 'merchandise' },
+					{ title: 'Gift Card', value: 'giftcard' }
 				],
 				layout: 'radio'
 			},
@@ -130,10 +131,15 @@ export default defineType({
 			name: 'price',
 			title: 'Price (GBP)',
 			type: 'number',
-			hidden: ({ document }) => Boolean((document as { isFree?: boolean })?.isFree),
+			description: 'Not used for gift cards: buyers pick the amount ($25 to $2,000) on the product page.',
+			hidden: ({ document }) =>
+				Boolean((document as { isFree?: boolean })?.isFree) || document?.category === 'giftcard',
 			validation: (Rule) =>
 				Rule.custom((value, context) => {
 					const doc = context.document as { isFree?: boolean; category?: string } | undefined;
+
+					// Gift cards have no fixed price.
+					if (doc?.category === 'giftcard') return true;
 
 					// Free magazines don't need a price.
 					if (doc?.category === 'magazine' && doc?.isFree) return true;
@@ -185,12 +191,42 @@ export default defineType({
 				})
 		}),
 
-		// ---------- MERCHANDISE-ONLY FIELDS ----------
+		// ---------- GIFT-CARD-ONLY FIELDS ----------
+		defineField({
+			name: 'countryCode',
+			title: 'Gift card country',
+			description:
+				'The country on this card. It appears in the gift card code (for example GIDI-NG-...). The card still works on any tour, experience or store item.',
+			type: 'string',
+			options: {
+				list: [
+					{ title: 'Nigeria', value: 'NG' },
+					{ title: 'Ghana', value: 'GH' },
+					{ title: 'Kenya', value: 'KE' },
+					{ title: 'Tanzania', value: 'TZ' },
+					{ title: 'Rwanda', value: 'RW' },
+					{ title: 'Egypt', value: 'EG' },
+					{ title: 'Morocco', value: 'MA' },
+					{ title: 'South Africa', value: 'ZA' },
+					{ title: 'United Kingdom', value: 'GB' }
+				]
+			},
+			hidden: ({ document }) => document?.category !== 'giftcard',
+			validation: (Rule) =>
+				Rule.custom((value, context) => {
+					const doc = context.document as { category?: string } | undefined;
+					if (doc?.category === 'giftcard' && !value) return 'Choose the country for this gift card.';
+					return true;
+				})
+		}),
+
+		// ---------- MERCHANDISE / GIFT CARD SKU ----------
 		defineField({
 			name: 'sku',
 			title: 'SKU',
+			description: 'For gift cards use GC-NG, GC-GH and so on.',
 			type: 'string',
-			hidden: ({ document }) => document?.category !== 'merchandise'
+			hidden: ({ document }) => document?.category !== 'merchandise' && document?.category !== 'giftcard'
 		}),
 
 		defineField({
@@ -236,7 +272,9 @@ export default defineType({
 						? isFree
 							? 'Magazine issue · Free'
 							: 'Magazine issue · Paid'
-						: 'Merchandise',
+						: category === 'giftcard'
+							? 'Gift card'
+							: 'Merchandise',
 				media
 			};
 		}

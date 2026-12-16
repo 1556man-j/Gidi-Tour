@@ -7,6 +7,7 @@
 	import SeoHead from '../../../components/SeoHead.svelte';
 	import Price from '../../../components/Price.svelte';
 	import StoreProductCard from '../../../components/StoreProductCard.svelte';
+	import GiftCardForm from '../../../components/GiftCardForm.svelte';
 	import PtH3 from '../../../components/portable-text/PtH3.svelte';
 	import PtParagraph from '../../../components/portable-text/PtParagraph.svelte';
 	import PtQuote from '../../../components/portable-text/PtQuote.svelte';
@@ -28,6 +29,7 @@
 
 	const free = $derived(isFreeProduct(product));
 	const isMagazine = $derived(product.category === 'magazine');
+	const isGift = $derived(product.category === 'giftcard');
 	const hasVariants = $derived(Boolean(product.variants?.length));
 
 	// Main image first, then any extra gallery photos.
@@ -151,10 +153,12 @@
 		<div class="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
 			<!-- GALLERY -->
 			<div class="lg:sticky lg:top-24 lg:self-start">
-				<div class="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#ece6d6]">
+				<div class="relative {isGift ? 'aspect-[5/3]' : 'aspect-[4/5]'} overflow-hidden rounded-3xl bg-[#ece6d6]">
 					{#if images[activeIndex]}
 						<img
-							src={urlFor(images[activeIndex].source).width(1100).height(1375).fit('crop').url()}
+							src={isGift
+								? urlFor(images[activeIndex].source).width(1400).height(840).fit('crop').url()
+								: urlFor(images[activeIndex].source).width(1100).height(1375).fit('crop').url()}
 							alt={images[activeIndex].alt}
 							class="h-full w-full object-cover"
 						/>
@@ -205,6 +209,8 @@
 				<p class="text-xs font-bold uppercase tracking-widest text-[#5C9B19]">
 					{#if isMagazine}
 						Digital issue{product.issueNumber ? ` · Issue ${product.issueNumber}` : ''}
+					{:else if isGift}
+						Gift card
 					{:else}
 						Travel merchandise
 					{/if}
@@ -223,6 +229,8 @@
 				<div class="mt-5">
 					{#if free}
 						<span class="text-3xl font-bold text-[#5C9B19]">Free</span>
+					{:else if isGift}
+						<span class="text-3xl font-bold text-[#17200f]">From $25</span>
 					{:else}
 						<Price amountGBP={product.price} {currency} {rate} size="lg" />
 					{/if}
@@ -230,6 +238,9 @@
 
 				<p class="mt-5 text-base leading-relaxed text-[#17200f]/70">{product.description}</p>
 
+{#if isGift}
+					<GiftCardForm {product} usdPerGbp={data.usdPerGbp} {currency} {rate} />
+				{:else}
 				<!-- Variants -->
 				{#if hasVariants}
 					<div class="mt-7">
@@ -323,6 +334,8 @@
 						<p>This item ships to you. You will enter your delivery address at checkout.</p>
 					{/if}
 				</div>
+
+				{/if}
 
 				<!-- Highlights -->
 				{#if product.highlights?.length}

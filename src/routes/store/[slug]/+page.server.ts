@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getStoreProductBySlug, getStoreProducts } from '$lib/sanity/queries/store';
+import { getVisitorCurrency } from '$lib/server/geoCurrency';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -17,5 +18,8 @@ export const load: PageServerLoad = async ({ params }) => {
 		.sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
 		.slice(0, 3);
 
-	return { product, related };
+	// USD per GBP, so the gift card form can show roughly what a card costs.
+	const usd = product.category === 'giftcard' ? await getVisitorCurrency('US').catch(() => null) : null;
+
+	return { product, related, usdPerGbp: usd?.rate ?? null };
 };

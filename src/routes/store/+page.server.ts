@@ -1,6 +1,5 @@
 import { getPageSeo } from '$lib/sanity/queries/pageSeo';
 import { getStoreProducts } from '$lib/sanity/queries/store';
-import { getPaymentProvider } from '$lib/server/paymentRouter';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {
@@ -11,7 +10,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 		getStoreProducts()
 	]);
 
-	const paymentProvider = getPaymentProvider(parentData.countryCode);
+	const paymentProvider = parentData.paymentProvider;
 
 	return { pageSeo, storeProducts, paymentProvider };
 };

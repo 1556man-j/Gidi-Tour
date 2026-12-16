@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { providerLabel } from '$lib/server/providerLabel';
 import { RESEND_API_KEY, RESEND_FROM_EMAIL, BOOKING_NOTIFICATION_EMAIL } from '$env/static/private';
 
 const resend = new Resend(RESEND_API_KEY);
@@ -9,7 +10,7 @@ interface BookingEmailInput {
 	amountGBP?: number;
 	amountCharged?: number;
 	currency?: string;
-	paymentMethod: 'stripe' | 'dlocal';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard';
 	bookingId?: string;
 	destination?: string;
 	startDate?: string;
@@ -519,7 +520,7 @@ export async function sendBookingConfirmationEmails(booking: BookingEmailInput) 
 							color:#c7cfc1;
 						"
 					>
-						Paid securely via ${escapeHtml(booking.paymentMethod)}
+						Paid securely via ${escapeHtml(providerLabel(booking.paymentMethod))}
 					</div>
 
 				</div>
@@ -826,7 +827,7 @@ export async function sendBookingConfirmationEmails(booking: BookingEmailInput) 
 						font-size:13px;
 					"
 				>
-					Provider: ${escapeHtml(booking.paymentMethod)}
+					Provider: ${escapeHtml(providerLabel(booking.paymentMethod))}
 				</p>
 
 			</div>

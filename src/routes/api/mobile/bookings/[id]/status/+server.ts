@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { getBookingStatus } from '$lib/sanity/queries/booking';
-import { reconcileDlocalBooking } from '$lib/server/paymentSettlement';
+import { reconcileBooking } from '$lib/server/paymentSettlement';
 import type { RequestHandler } from './$types';
 
 // Like the website's confirmation page: if dLocal's webhook is late, ask dLocal directly.
@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const found = await getBookingStatus(params.id);
 	if (!found || found.customerId !== session.user.id) return json({ error: 'Booking not found.' }, { status: 404 });
 
-	const booking = (await reconcileDlocalBooking(found)) ?? found;
+	const booking = (await reconcileBooking(found)) ?? found;
 	return json({
 		paymentStatus: booking.paymentStatus,
 		confirmationEmailSent: booking.confirmationEmailSent ?? false,

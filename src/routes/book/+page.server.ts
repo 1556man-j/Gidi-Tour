@@ -24,7 +24,7 @@ export const load: PageServerLoad = async (event) => {
 		getAllTours()
 	]);
 
-	const paymentProvider = getPaymentProvider(parentData.countryCode);
+	const paymentProvider = getPaymentProvider(parentData.countryCode, session.user.email);
 
 	const prefill = {
 	name: profile?.name ?? session?.user?.name ?? '',

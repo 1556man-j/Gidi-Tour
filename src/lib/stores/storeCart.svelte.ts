@@ -1,13 +1,17 @@
 import { browser } from '$app/environment';
 
+import type { GiftDetails } from '$lib/giftCards';
+
 export interface CartItem {
 	id: string; // product slug
-	category: 'magazine' | 'merchandise';
+	category: 'magazine' | 'merchandise' | 'giftcard';
 	title: string;
 	price: number;
 	image: string;
 	quantity: number;
 	variant?: string;
+	// Gift cards only: who it is for and how much (in USD)
+	gift?: GiftDetails;
 }
 
 const STORAGE_KEY = 'gt-store-cart';
@@ -76,6 +80,10 @@ function createStoreCart() {
 			return items.some((item) => item.category === 'merchandise');
 		},
 
+		get hasGiftCard() {
+			return items.some((item) => item.category === 'giftcard');
+		},
+
 		get hasMagazine() {
 			return items.some((item) => item.category === 'magazine');
 		},
@@ -90,7 +98,7 @@ function createStoreCart() {
 		// Magazines: quantity is always 1 (you're buying access, not copies).
 		// Merchandise: quantity can be increased.
 		add(item: Omit<CartItem, 'quantity'>, quantity = 1) {
-			const qty = item.category === 'magazine' ? 1 : quantity;
+			const qty = item.category === 'magazine' || item.category === 'giftcard' ? 1 : quantity;
 			const index = findIndex(item.id, item.variant);
 
 			if (index !== -1) {

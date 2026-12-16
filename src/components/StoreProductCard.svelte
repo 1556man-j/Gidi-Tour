@@ -17,7 +17,8 @@
 
 	const href = $derived(`/store/${product.slug.current}`);
 	const free = $derived(isFreeProduct(product));
-	const hasVariants = $derived(Boolean(product.variants?.length));
+	const isGift = $derived(product.category === 'giftcard');
+	const hasVariants = $derived(Boolean(product.variants?.length) || isGift);
 	const inCart = $derived(storeCart.has(product.slug.current));
 
 	const soldOut = $derived(
@@ -43,10 +44,12 @@
 </script>
 
 <article class="group relative flex flex-col">
-	<div class="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#ece6d6]">
+	<div class="relative {isGift ? 'aspect-[5/3]' : 'aspect-[4/5]'} overflow-hidden rounded-3xl bg-[#ece6d6]">
 		{#if product.image}
 			<img
-				src={urlFor(product.image).width(640).height(800).fit('crop').url()}
+				src={isGift
+					? urlFor(product.image).width(800).height(480).fit('crop').url()
+					: urlFor(product.image).width(640).height(800).fit('crop').url()}
 				alt={product.title}
 				class="h-full w-full object-cover transition duration-500 group-hover:scale-105 {soldOut
 					? 'opacity-60'
@@ -59,7 +62,7 @@
 			<span
 				class="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#17200f]/70 shadow-sm"
 			>
-				{product.category === 'magazine' ? 'Digital issue' : 'Merch'}
+				{product.category === 'magazine' ? 'Digital issue' : isGift ? 'Gift card' : 'Merch'}
 			</span>
 			{#if free}
 				<span
@@ -122,6 +125,8 @@
 		<div class="mt-3">
 			{#if free}
 				<span class="text-lg font-bold text-[#5C9B19]">Free</span>
+			{:else if isGift}
+				<span class="text-lg font-bold text-[#17200f]">From $25</span>
 			{:else}
 				<Price amountGBP={product.price} {currency} {rate} size="md" />
 			{/if}

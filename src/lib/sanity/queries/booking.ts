@@ -44,7 +44,11 @@ export interface BookingInput {
 	countryCode?: string;
 	currencyCode?: string;
 
-	paymentMethod: 'stripe' | 'dlocal';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard';
+
+	// Gift card used to pay (all or part of the booking), amount in GBP
+	giftCardId?: string;
+	giftAppliedGbp?: number;
 }
 
 export async function createPendingBooking(input: BookingInput) {
@@ -83,6 +87,8 @@ export async function createPendingBooking(input: BookingInput) {
 				country_code: input.countryCode ?? null,
 				currency_code: input.currencyCode ?? null,
 				payment_method: input.paymentMethod,
+				gift_card_id: input.giftCardId ?? null,
+				gift_applied_gbp: input.giftAppliedGbp ?? 0,
 				payment_status: 'pending',
 				confirmation_email_sent: false
 			})

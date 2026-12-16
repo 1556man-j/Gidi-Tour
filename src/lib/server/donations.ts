@@ -16,7 +16,7 @@ export interface DonationInput {
 	convertedAmount: number;
 	countryCode?: string;
 	currencyCode: string;
-	paymentMethod: 'stripe' | 'dlocal';
+	paymentMethod: 'stripe' | 'dlocal' | 'flutterwave';
 	customerId?: string;
 }
 

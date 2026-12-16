@@ -1,12 +1,23 @@
 import { getBookingStatus } from '$lib/sanity/queries/booking';
 import { getOrderStatus } from '$lib/sanity/queries/storeOrder';
 import { sendBookingConfirmationEmails } from '$lib/server/bookingEmail';
+import { pushBookingConfirmed } from '$lib/server/push';
 import { sendStoreOrderConfirmationEmails } from '$lib/server/storeEmail';
 import { buildDownloadLinks } from '$lib/server/magazineDownload';
 import { getDonationStatus } from '$lib/server/donations';
 import { sendGidiCareDonationEmails } from '$lib/server/gidicareEmail';
 import { getGidiCareCaseTitle } from '$lib/sanity/queries/gidicare';
 import { fetchDlocalPayment } from '$lib/server/dlocalVerify';
+import {
+	makeTxRef,
+	verifyFlutterwaveByRef,
+	type FlutterwaveTransaction
+} from '$lib/server/flutterwaveClient';
+import {
+	confirmGiftHold,
+	createGiftCardsForOrder,
+	sendDueGiftCards
+} from '$lib/server/giftCards';
 import {
 	claimPaid,
 	claimEmail,
@@ -21,7 +32,7 @@ import {
  * dLocal's own API). The browser returning to the site is never used.
  */
 export interface VerifiedPayment {
-	provider: 'stripe' | 'dlocal';
+	provider: 'stripe' | 'dlocal' | 'flutterwave' | 'giftcard';
 	paymentId: string;
 	status: 'paid' | 'failed' | 'pending';
 	amountMinor: number; // smallest unit, e.g. pence or kobo
@@ -52,7 +63,8 @@ function paidDetails(payment: VerifiedPayment) {
 		amountMinor: payment.amountMinor,
 		currency: payment.currency.toUpperCase(),
 		stripePaymentIntentId: payment.provider === 'stripe' ? payment.paymentId : undefined,
-		dlocalPaymentId: payment.provider === 'dlocal' ? payment.paymentId : undefined
+		dlocalPaymentId: payment.provider === 'dlocal' ? payment.paymentId : undefined,
+		flutterwavePaymentId: payment.provider === 'flutterwave' ? payment.paymentId : undefined
 	};
 }
 
@@ -87,6 +99,9 @@ async function settle(
 		await claimPaid(table, id, paidDetails(payment));
 	}
 
+	// The money is in (or the gift card covered it all): a gift card hold becomes permanent.
+	if (table !== 'donations') await confirmGiftHold(table === 'bookings' ? 'booking' : 'order', id);
+
 	// Only one caller can win this, so the customer gets exactly one set of emails.
 	if (await claimEmail(table, id)) {
 		try {
@@ -101,8 +116,9 @@ async function settle(
 }
 
 export function settleBooking(bookingId: string, payment: VerifiedPayment) {
-	return settle('bookings', bookingId, payment, getBookingStatus, (booking) =>
-		sendBookingConfirmationEmails({
+	return settle('bookings', bookingId, payment, getBookingStatus, async (booking) => {
+		await pushBookingConfirmed(booking._id, booking.destination);
+		await sendBookingConfirmationEmails({
 			name: booking.name,
 			email: booking.email,
 			amountGBP: booking.amountGBP,
@@ -115,12 +131,16 @@ export function settleBooking(bookingId: string, payment: VerifiedPayment) {
 			endDate: booking.endDate,
 			travelers: booking.travelers,
 			tours: booking.tours || []
-		})
-	);
+		});
+	});
 }
 
 export function settleOrder(orderId: string, payment: VerifiedPayment, origin: string) {
 	return settle('store_orders', orderId, payment, getOrderStatus, async (order) => {
+		// Gift cards bought in this order are created (once) and emailed to the recipients.
+		const cards = await createGiftCardsForOrder(order);
+		if (cards.length > 0) await sendDueGiftCards();
+
 		const downloadLinks = await buildDownloadLinks(origin, order);
 
 		await sendStoreOrderConfirmationEmails({
@@ -227,6 +247,78 @@ export async function reconcileDlocalDonation(donation: any) {
 		if (payment) await settleDonation(donation._id, toVerifiedDlocalPayment(payment));
 	} catch (error) {
 		console.error('dLocal donation reconcile failed:', error);
+	}
+
+	return (await getDonationStatus(donation._id)) ?? donation;
+}
+
+// ---------------------------------------------------------------------------
+// Flutterwave helpers
+// ---------------------------------------------------------------------------
+
+export function toVerifiedFlutterwavePayment(tx: FlutterwaveTransaction): VerifiedPayment {
+	const status = String(tx.status).toLowerCase();
+
+	return {
+		provider: 'flutterwave',
+		paymentId: String(tx.id),
+		status: status === 'successful' ? 'paid' : status === 'failed' ? 'failed' : 'pending',
+		// Flutterwave reports the amount we asked for in whole currency units.
+		amountMinor: Math.round(Number(tx.amount) * 100),
+		currency: tx.currency
+	};
+}
+
+async function latestFlutterwave(kind: 'booking' | 'order' | 'donation', id: string) {
+	const tx = await verifyFlutterwaveByRef(makeTxRef(kind, id));
+	return tx && tx.tx_ref === makeTxRef(kind, id) ? tx : null;
+}
+
+// ---------------------------------------------------------------------------
+// One place that asks the right provider about a payment that is still "pending".
+// The confirmation pages and the app's status checks call these.
+// ---------------------------------------------------------------------------
+
+export async function reconcileBooking(booking: any) {
+	if (!booking) return booking;
+	if (booking.paymentMethod === 'dlocal') return reconcileDlocalBooking(booking);
+	if (booking.paymentMethod !== 'flutterwave' || booking.paymentStatus !== 'pending') return booking;
+
+	try {
+		const tx = await latestFlutterwave('booking', booking._id);
+		if (tx) await settleBooking(booking._id, toVerifiedFlutterwavePayment(tx));
+	} catch (error) {
+		console.error('Flutterwave booking reconcile failed:', error);
+	}
+
+	return (await getBookingStatus(booking._id)) ?? booking;
+}
+
+export async function reconcileOrder(order: any, origin: string) {
+	if (!order) return order;
+	if (order.paymentMethod === 'dlocal') return reconcileDlocalOrder(order, origin);
+	if (order.paymentMethod !== 'flutterwave' || order.paymentStatus !== 'pending') return order;
+
+	try {
+		const tx = await latestFlutterwave('order', order._id);
+		if (tx) await settleOrder(order._id, toVerifiedFlutterwavePayment(tx), origin);
+	} catch (error) {
+		console.error('Flutterwave order reconcile failed:', error);
+	}
+
+	return (await getOrderStatus(order._id)) ?? order;
+}
+
+export async function reconcileDonation(donation: any) {
+	if (!donation) return donation;
+	if (donation.paymentMethod === 'dlocal') return reconcileDlocalDonation(donation);
+	if (donation.paymentMethod !== 'flutterwave' || donation.paymentStatus !== 'pending') return donation;
+
+	try {
+		const tx = await latestFlutterwave('donation', donation._id);
+		if (tx) await settleDonation(donation._id, toVerifiedFlutterwavePayment(tx));
+	} catch (error) {
+		console.error('Flutterwave donation reconcile failed:', error);
 	}
 
 	return (await getDonationStatus(donation._id)) ?? donation;

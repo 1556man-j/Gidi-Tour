@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ locals, cookies }) => {
 		countryCode,
 		currency,
 		rate,
-		paymentProvider: getPaymentProvider(countryCode),
+		paymentProvider: getPaymentProvider(countryCode, session?.user?.email),
 		siteSettings,
 		customer: customer ? { ...customer, _id: session!.user!.id } : null
 	});

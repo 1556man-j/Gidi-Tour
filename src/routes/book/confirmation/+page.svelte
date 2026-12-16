@@ -32,11 +32,15 @@
 	const isPaid = $derived(paymentStatus === 'paid');
 
 	const methodLabel = $derived(
-		booking?.paymentMethod === 'dlocal'
-			? 'dLocal'
-			: booking?.paymentMethod === 'stripe'
-				? 'Stripe'
-				: 'Secure checkout'
+		booking?.paymentMethod === 'flutterwave'
+			? 'Flutterwave'
+			: booking?.paymentMethod === 'dlocal'
+				? 'dLocal'
+				: booking?.paymentMethod === 'giftcard'
+					? 'Gift card'
+					: booking?.paymentMethod === 'stripe'
+						? 'Stripe'
+						: 'Secure checkout'
 	);
 
 	// Payment providers can return the customer a moment before our webhook

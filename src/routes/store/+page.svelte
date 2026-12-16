@@ -23,7 +23,7 @@
 
 	const products = $derived<StoreProduct[]>(data.storeProducts ?? []);
 
-	let activeCategory = $state<'all' | 'magazine' | 'merchandise'>('all');
+	let activeCategory = $state<'all' | 'magazine' | 'merchandise' | 'giftcard'>('all');
 
 	const filtered = $derived(
 		activeCategory === 'all' ? products : products.filter((p) => p.category === activeCategory)
@@ -69,7 +69,7 @@
 			Read it. Wear it.<br />Take it with you.
 		</h1>
 		<p class="mt-5 max-w-xl text-lg leading-relaxed text-[#17200f]/60">
-			Digital issues of the Gidi Tour Magazine and practical travel gear, in one checkout.
+			Digital issues of the Gidi Tour Magazine, practical travel gear and gift cards, in one checkout.
 		</p>
 
 		<!-- Category pills -->
@@ -113,6 +113,21 @@
 			>
 				Merchandise
 			</button>
+			{#if products.some((p) => p.category === 'giftcard')}
+				<button
+					type="button"
+					onclick={() => {
+						activeCategory = 'giftcard';
+						visibleCount = PRODUCTS_PER_PAGE;
+					}}
+					class="rounded-full border px-4 py-2 text-sm font-semibold transition {activeCategory ===
+					'giftcard'
+						? 'border-[#17200f] bg-[#17200f] text-white'
+						: 'border-black/10 text-[#17200f]/60 hover:border-black/20'}"
+				>
+					Gift cards
+				</button>
+			{/if}
 		</div>
 	</div>
 </section>

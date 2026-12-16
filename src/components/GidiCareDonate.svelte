@@ -10,7 +10,7 @@
 		caseTitle?: string;
 		currency: { code: string };
 		rate: number | null;
-		provider: 'stripe' | 'dlocal';
+		provider: 'stripe' | 'flutterwave' | 'dlocal';
 		customer?: { name?: string; email?: string } | null;
 		presets: number[];
 		minGBP: number;
@@ -96,9 +96,9 @@
 
 		try {
 			const res = await fetch(
-				provider === 'dlocal'
-					? '/api/gidicare/donate/dlocal/init'
-					: '/api/gidicare/donate/stripe/init',
+				provider === 'stripe'
+					? '/api/gidicare/donate/stripe/init'
+					: `/api/gidicare/donate/${provider}/init`,
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
@@ -118,7 +118,7 @@
 
 			if (!res.ok) throw new Error(data.error || 'Could not start your donation. Please try again.');
 
-			if (provider === 'dlocal') {
+			if (provider !== 'stripe') {
 				if (!data.redirectUrl) throw new Error('Could not start your donation. Please try again.');
 				window.location.href = data.redirectUrl;
 				return; // leaving the page
@@ -321,7 +321,7 @@
 			{#if loading}
 				Please wait…
 			{:else if amount > 0}
-				{provider === 'dlocal' ? 'Continue to payment' : 'Continue'} · {money(amount)}
+				{provider !== 'stripe' ? 'Continue to payment' : 'Continue'} · {money(amount)}
 			{:else}
 				Choose an amount
 			{/if}
@@ -330,7 +330,9 @@
 
 	<p class="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#17200f]/50">
 		<Lock class="h-3.5 w-3.5" aria-hidden="true" />
-		{provider === 'dlocal'
+		{provider === 'flutterwave'
+			? 'You will be taken to Flutterwave to pay securely.'
+			: provider === 'dlocal'
 			? 'You will be taken to dLocal to pay securely.'
 			: 'Payments are processed securely by Stripe. We never see your card details.'}
 	</p>

@@ -52,7 +52,7 @@ export const load: LayoutServerLoad = async (event) => {
 
 	const { currency, rate } = await getVisitorCurrency(countryCode);
 
-	const paymentProvider = getPaymentProvider(countryCode);
+	const paymentProvider = getPaymentProvider(countryCode, session?.user?.email);
 
 	let customer = null;
 	if (session?.user?.id) {

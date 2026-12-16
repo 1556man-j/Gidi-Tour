@@ -1,11 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { stripe } from '$lib/server/stripeClient';
-import { createPendingBooking } from '$lib/sanity/queries/booking';
-import {
-	buildVerifiedBooking,
-	BookingValidationError,
-	paymentMethodTypesFor
-} from '$lib/server/bookingPricing';
+import { BookingValidationError, paymentMethodTypesFor } from '$lib/server/bookingPricing';
+import { prepareBooking, savePreparedBooking } from '$lib/server/bookingCheckout';
 import type { RequestHandler } from './$types';
 import { isRateLimited, ipOf, tooManyRequests } from '$lib/server/rateLimit';
 import { safeCountry } from '$lib/server/paymentRouter';
@@ -25,27 +21,16 @@ export const POST: RequestHandler = async ({ request, locals, cookies, getClient
 		}
 
 		const countryCode = safeCountry(cookies.get('visitor_country'));
-		const verified = await buildVerifiedBooking(body, countryCode);
+		const prep = await prepareBooking(body, countryCode);
+		const { booking, covered } = await savePreparedBooking(prep, 'stripe', customerId, 'lower');
 
-		const currencyCode = verified.currencyCode.toLowerCase();
+		// A gift card covered the whole booking: it is already confirmed, no payment needed.
+		if (covered) return json({ free: true, bookingId: booking._id });
 
-		// Create the booking in Sanity as pending, using the verified values
-		const booking = await createPendingBooking({
-			...verified,
-			currencyCode,
-			customerId,
-			paymentMethod: 'stripe'
-		});
-
-		console.log('Created pending booking:', booking._id);
-		console.log('Customer ID:', customerId);
+		const currencyCode = prep.currencyCode.toLowerCase();
 
 		// Stripe expects the smallest currency unit.
-		const amountInMinorUnits = Math.round(verified.convertedAmount * 100);
-
-		if (amountInMinorUnits <= 0) {
-			return json({ error: 'Invalid Stripe payment amount.' }, { status: 400 });
-		}
+		const amountInMinorUnits = Math.round(prep.convertedAmount * 100);
 
 		const paymentIntent = await stripe.paymentIntents.create({
 			amount: amountInMinorUnits,
@@ -58,11 +43,8 @@ export const POST: RequestHandler = async ({ request, locals, cookies, getClient
 
 			payment_method_types: paymentMethodTypesFor(currencyCode),
 
-			receipt_email: verified.email
+			receipt_email: prep.verified.email
 		});
-
-		console.log('Created Stripe PaymentIntent:', paymentIntent.id);
-		console.log('Booking ID:', booking._id);
 
 		return json({
 			clientSecret: paymentIntent.client_secret,
