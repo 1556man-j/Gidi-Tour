@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { db } from '$lib/server/supabase';
-import { ensureConversationForBooking, publicConversation } from '$lib/server/chat';
+import { ensureConversationForBooking, getBlockState, publicConversation } from '$lib/server/chat';
 import type { RequestHandler } from './$types';
 
 // "Message your guide" on a booking. Only the person who paid can open it, and only once the booking is paid.
@@ -19,5 +19,5 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const conv = await ensureConversationForBooking(owned.id);
 	if (!conv) return json({ error: 'Chat is not available for this booking.' }, { status: 404 });
 
-	return json({ conversation: publicConversation(conv, 'traveller') });
+	return json({ conversation: publicConversation(conv, 'traveller', 0, await getBlockState(conv.id, 'traveller')) });
 };

@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getConversation, publicConversation, readMessages, roleIn, sendMessage } from '$lib/server/chat';
+import { getBlockState, getConversation, publicConversation, readMessages, roleIn, sendMessage } from '$lib/server/chat';
 import { isRateLimited, tooManyRequests } from '$lib/server/rateLimit';
 import type { RequestHandler } from './$types';
 
@@ -23,7 +23,8 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 
 	const after = url.searchParams.get('after') ?? undefined;
 	const messages = await readMessages(a.conv, a.role, after && !Number.isNaN(Date.parse(after)) ? after : undefined);
-	return json({ conversation: publicConversation(a.conv, a.role), messages });
+	const blocks = await getBlockState(a.conv.id, a.role);
+	return json({ conversation: publicConversation(a.conv, a.role, 0, blocks), messages });
 };
 
 export const POST: RequestHandler = async ({ locals, params, request }) => {

@@ -7,8 +7,11 @@ import { issueMobileToken } from '$lib/server/mobileSession';
 import type { RequestHandler } from './$types';
 
 const jwks = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'));
-// The app's iOS bundle id. Expo Go uses host.exp.Exponent, so it is allowed too for testing.
-const audiences = () => [env.APPLE_BUNDLE_ID || 'com.giditour.app', 'host.exp.Exponent'];
+// The app's iOS bundle id. Expo Go (host.exp.Exponent) is only accepted if you set APPLE_ALLOW_EXPO_GO=1, for testing.
+const audiences = () => [
+	env.APPLE_BUNDLE_ID || 'com.giditour.app',
+	...(env.APPLE_ALLOW_EXPO_GO === '1' ? ['host.exp.Exponent'] : [])
+];
 
 export const POST: RequestHandler = async ({ request, getClientAddress, url }) => {
 	if (await isRateLimited(`mobile-apple:${ipOf(getClientAddress)}`, 30, 900)) return tooManyRequests();

@@ -29,13 +29,61 @@ export interface ConversationRow {
 
 const isClosed = (c: ConversationRow) => !!c.closes_at && new Date(c.closes_at).getTime() < Date.now();
 
-/** What the app sees. Contact details are never included. */
-export function publicConversation(c: ConversationRow, role: Role, unread = 0) {
+/** Who has blocked whom in one chat. Each side can block the other. */
+export interface BlockState {
+	byMe: boolean;
+	byThem: boolean;
+}
+const NOT_BLOCKED: BlockState = { byMe: false, byThem: false };
+
+function blockStateFor(rows: { blocked_by_role: string }[], role: Role): BlockState {
+	return { byMe: rows.some((r) => r.blocked_by_role === role), byThem: rows.some((r) => r.blocked_by_role !== role) };
+}
+
+/** Block state of one chat, seen from `role`. If the table is missing, nothing is blocked (chat keeps working). */
+export async function getBlockState(conversationId: string, role: Role): Promise<BlockState> {
+	const { data, error } = await db.from('chat_blocks').select('blocked_by_role').eq('conversation_id', conversationId);
+	if (error) {
+		console.error('Could not read chat blocks:', error.message);
+		return NOT_BLOCKED;
+	}
+	return blockStateFor(data ?? [], role);
+}
+
+/** Block states for many chats at once, keyed by conversation id. */
+async function getBlockStates(ids: string[], role: Role) {
+	const out = new Map<string, BlockState>();
+	if (!ids.length) return out;
+	const { data, error } = await db.from('chat_blocks').select('conversation_id, blocked_by_role').in('conversation_id', ids);
+	if (error) {
+		console.error('Could not read chat blocks:', error.message);
+		return out;
+	}
+	for (const id of ids) out.set(id, blockStateFor((data ?? []).filter((r) => r.conversation_id === id), role));
+	return out;
+}
+
+export async function setBlocked(conv: ConversationRow, role: Role, byId: string, blocked: boolean) {
+	if (blocked) {
+		await db
+			.from('chat_blocks')
+			.upsert({ conversation_id: conv.id, blocked_by_role: role, blocked_by_id: byId }, { onConflict: 'conversation_id,blocked_by_role' });
+	} else {
+		await db.from('chat_blocks').delete().eq('conversation_id', conv.id).eq('blocked_by_role', role);
+	}
+}
+
+/**
+ * What the app sees. Contact details are never included.
+ * If the other person blocked you, the chat just looks ended: you are not told you were blocked.
+ */
+export function publicConversation(c: ConversationRow, role: Role, unread = 0, blocks: BlockState = NOT_BLOCKED) {
 	return {
 		id: c.id,
 		bookingId: c.booking_id,
 		role,
-		closed: isClosed(c),
+		closed: isClosed(c) || blocks.byThem,
+		blockedByMe: blocks.byMe,
 		waitingForGuide: !c.guide_email,
 		guide: c.guide_email ? { name: c.guide_name, photoUrl: c.guide_photo_url } : null,
 		traveller: { firstName: c.customer_first_name },
@@ -200,16 +248,18 @@ export async function listForUser(me: Me) {
 				.order('last_message_at', { ascending: false, nullsFirst: false })).data ?? []) as ConversationRow[])
 		: [];
 
-	const [mineUnread, guideUnread] = await Promise.all([
+	const [mineUnread, guideUnread, mineBlocks, guideBlocks] = await Promise.all([
 		unreadCounts(mine.map((c) => c.id), 'traveller'),
-		unreadCounts(asGuide.map((c) => c.id), 'guide')
+		unreadCounts(asGuide.map((c) => c.id), 'guide'),
+		getBlockStates(mine.map((c) => c.id), 'traveller'),
+		getBlockStates(asGuide.map((c) => c.id), 'guide')
 	]);
 
 	return {
 		isGuide: !!guide,
 		guide: guide ? { name: guide.name, photoUrl: guide.photoUrl ?? null } : null,
-		trips: mine.map((c) => publicConversation(c, 'traveller', mineUnread.get(c.id) ?? 0)),
-		inbox: asGuide.map((c) => publicConversation(c, 'guide', guideUnread.get(c.id) ?? 0))
+		trips: mine.map((c) => publicConversation(c, 'traveller', mineUnread.get(c.id) ?? 0, mineBlocks.get(c.id))),
+		inbox: asGuide.map((c) => publicConversation(c, 'guide', guideUnread.get(c.id) ?? 0, guideBlocks.get(c.id)))
 	};
 }
 
@@ -220,6 +270,8 @@ export async function readMessages(conv: ConversationRow, role: Role, after?: st
 
 	// Opening the chat marks the other person's messages as read.
 	const other: Role = role === 'guide' ? 'traveller' : 'guide';
+	// If I blocked them, I no longer see what they wrote (including older messages).
+	const blocks = await getBlockState(conv.id, role);
 	await db
 		.from('messages')
 		.update({ read_at: new Date().toISOString() })
@@ -227,7 +279,9 @@ export async function readMessages(conv: ConversationRow, role: Role, after?: st
 		.eq('sender_role', other)
 		.is('read_at', null);
 
-	return (data ?? []).map((m) => ({
+	return (data ?? [])
+		.filter((m) => !(blocks.byMe && m.sender_role === other))
+		.map((m) => ({
 		id: m.id,
 		mine: m.sender_role === role,
 		body: m.body,
@@ -246,6 +300,11 @@ export async function sendMessage(conv: ConversationRow, role: Role, senderId: s
 	if (body.length > MAX_BODY) return { ok: false, status: 400, error: `Messages can be up to ${MAX_BODY} characters.` };
 	if (isClosed(conv)) return { ok: false, status: 409, error: 'This chat has ended.' };
 	if (!conv.guide_email) return { ok: false, status: 409, error: 'A guide has not been assigned yet.' };
+
+	const blocks = await getBlockState(conv.id, role);
+	if (blocks.byMe) return { ok: false, status: 409, error: 'You blocked this person. Unblock them to send a message.' };
+	// The person who was blocked is not told; to them the chat has simply ended.
+	if (blocks.byThem) return { ok: false, status: 409, error: 'This chat has ended.' };
 
 	const verdict = checkMessage(body);
 	if (!verdict.ok) {
