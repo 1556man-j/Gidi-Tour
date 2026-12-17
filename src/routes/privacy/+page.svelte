@@ -2,7 +2,7 @@
 	import { reveal } from '$lib/utils/reveal';
 	import { ShieldCheck, Database, Mail, ChevronRight } from 'lucide-svelte';
 
-	const lastUpdated = '27 November 2026';
+	const lastUpdated = '16 December 2026';
 </script>
 
 /* eslint-disable svelte/no-navigation-without-resolve */
@@ -250,6 +250,26 @@
 					</p>
 				</section>
 
+				<section id="lawful-bases">
+					<h2 class="text-2xl font-bold">10. Our reasons for using personal information</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">We process information to perform a contract with you (for example, to manage bookings, orders and account access); to meet legal obligations (including financial and tax records); for our legitimate interests in securing, improving and administering the service, preventing fraud and handling customer support, where those interests do not override your rights; and with your consent where consent is required, including optional analytics, cookies and live chat. You can withdraw consent at any time through the cookie settings or the relevant device/app settings.</p>
+				</section>
+
+				<section id="providers">
+					<h2 class="text-2xl font-bold">11. Services that help us operate Gidi Tour</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">Depending on the feature you use, our service providers may include Supabase (account and database services), Stripe and Flutterwave (payments), Sanity (website content), our email delivery provider, Expo and Google/Apple services (app delivery, notifications and sign-in), Google Analytics (optional website analytics), and Tawk.to (optional customer-support chat). We only use a provider where it is relevant to the service or feature. Each provider may process information under its own privacy terms.</p>
+				</section>
+
+				<section id="retention-detail">
+					<h2 class="text-2xl font-bold">12. Retention and international transfers</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">We keep account information while your account is active and for a reasonable period afterwards where needed for support, security, disputes or legal obligations. Booking, payment, invoice and tax records may be retained for the period required by applicable law. Support conversations and chat records are retained only as long as reasonably needed to handle the enquiry, booking, safety issue or dispute. Technical and security logs are retained for a limited period appropriate to their purpose. Exact periods depend on the record type and legal requirements. Some providers may process information outside the UK. Where UK data protection law applies, we use an applicable transfer safeguard, such as an adequacy regulation or approved contractual protection, where required.</p>
+				</section>
+
+				<section id="ico">
+					<h2 class="text-2xl font-bold">13. Complaints</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">If you are unhappy with how we use your personal information, please contact us first at support@giditour.com. If UK data protection law applies to you, you may also complain to the UK Information Commissioner's Office (ICO) at ico.org.uk. You may have the right to complain to your local data protection authority if you live elsewhere.</p>
+				</section>
+
 				<section id="contact" class="rounded-[28px] bg-[#f7f3ea] p-7 sm:p-9">
 					<div class="flex items-start gap-4">
 						<div
@@ -258,13 +278,14 @@
 							<Mail class="h-5 w-5" />
 						</div>
 						<div>
-							<h2 class="text-2xl font-bold">10. Contact us</h2>
+							<h2 class="text-2xl font-bold">14. Contact us</h2>
 							<p class="mt-3 leading-7 text-[#17200f]/65">
 								If you have a question about this Privacy Policy or how we handle your information,
 								please contact Gidi Tour Ltd.
 							</p>
 							<p class="mt-4 text-sm font-bold text-[#17200f]">
 								Gidi Tour Ltd<br />
+								Company Registration Number: 17391030<br />
 								123 Kensington High St<br />
 							London W8 5SF<br />
 							United Kingdom

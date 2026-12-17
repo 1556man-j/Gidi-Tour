@@ -2,7 +2,7 @@
 	import { reveal } from '$lib/utils/reveal';
 	import { CalendarX2, RefreshCcw, WalletCards, Info, ChevronRight } from 'lucide-svelte';
 
-	const lastUpdated = '21 September 2026';
+	const lastUpdated = '16 December 2026';
 </script>
 
 <svelte:head>

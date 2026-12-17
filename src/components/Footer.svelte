@@ -177,6 +177,9 @@
 					>
 						Cancellation & Refund
 					</a>
+					<a href="/store-policy" class="block text-sm text-black/70 transition hover:text-black">
+						Store & Gift Card Policy
+					</a>
 				</nav>
 			</div>
 

@@ -7,11 +7,13 @@
 	type Consent = {
 		necessary: true;
 		analytics: boolean;
+		chat: boolean;
 	};
 
 	let visible = $state(false);
 	let showPreferences = $state(false);
 	let analytics = $state(false);
+	let chat = $state(false);
 
 	function loadGoogleAnalytics() {
 		if (typeof window === 'undefined') return;
@@ -38,10 +40,25 @@
 		document.head.appendChild(script);
 	}
 
-	function saveConsent(analyticsAllowed: boolean) {
+	function loadTawkChat() {
+		if (typeof window === 'undefined' || document.getElementById('gidi-tawk-script')) return;
+		const win = window as unknown as { Tawk_API?: object; Tawk_LoadStart?: Date };
+		win.Tawk_API = win.Tawk_API || {};
+		win.Tawk_LoadStart = new Date();
+		const script = document.createElement('script');
+		script.id = 'gidi-tawk-script';
+		script.async = true;
+		script.src = 'https://embed.tawk.to/6ab4f928b4e31a3443e06993/1k39eqmo4';
+		script.charset = 'UTF-8';
+		script.setAttribute('crossorigin', '*');
+		document.head.appendChild(script);
+	}
+
+	function saveConsent(analyticsAllowed: boolean, chatAllowed: boolean) {
 		const consent: Consent = {
 			necessary: true,
-			analytics: analyticsAllowed
+			analytics: analyticsAllowed,
+			chat: chatAllowed
 		};
 
 		localStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
@@ -52,19 +69,23 @@
 
 		if (analyticsAllowed) {
 			loadGoogleAnalytics();
+			window.dispatchEvent(new CustomEvent('gidi:analytics-consent-granted'));
 		}
+		if (chatAllowed) loadTawkChat();
 	}
 
 	function acceptAll() {
-		saveConsent(true);
+		saveConsent(true, true);
 	}
 
 	function rejectOptional() {
-		saveConsent(false);
+		analytics = false;
+		chat = false;
+		saveConsent(false, false);
 	}
 
 	function savePreferences() {
-		saveConsent(analytics);
+		saveConsent(analytics, chat);
 	}
 
 	function openPreferences() {
@@ -83,10 +104,13 @@
 			const consent = JSON.parse(stored) as Consent;
 
 			analytics = consent.analytics === true;
+			chat = consent.chat === true;
 
 			if (analytics) {
 				loadGoogleAnalytics();
+				window.dispatchEvent(new CustomEvent('gidi:analytics-consent-granted'));
 			}
+			if (chat) loadTawkChat();
 		} catch {
 			localStorage.removeItem(CONSENT_KEY);
 			visible = true;
@@ -130,7 +154,7 @@
 
 				<p class="mb-2 max-w-3xl text-sm leading-6 text-[#596052]">
 					We use necessary technologies to keep Gidi Tour working and optional
-					analytics cookies to understand how visitors use our website and improve
+					analytics and live-chat technologies to understand website usage and provide support. You can reject optional technologies or manage each choice.
 					the experience.
 				</p>
 
@@ -230,7 +254,7 @@
 					<strong class="block text-sm text-[#17200f]">Analytics</strong>
 
 					<span class="mt-1 block max-w-sm text-sm text-[#6a7165]">
-						Helps us understand website visits and improve Gidi Tour.
+						Allows Google Analytics to measure website visits and help us improve Gidi Tour.
 					</span>
 				</div>
 
@@ -244,6 +268,17 @@
 					<span
 						class="h-7 w-12 rounded-full bg-[#d8ddd4] transition peer-checked:bg-[#5c9b19] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5c9b19]/40 after:absolute after:left-0.75 after:top-0.75 after:h-5.5 after:w-5.5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"
 					></span>
+				</label>
+			</div>
+
+			<div class="flex items-center justify-between gap-5 border-b border-[#e8ebe5] py-4">
+				<div>
+					<strong class="block text-sm text-[#17200f]">Live chat (Tawk.to)</strong>
+					<span class="mt-1 block max-w-sm text-sm text-[#6a7165]">Allows our customer-support chat service to load.</span>
+				</div>
+				<label class="relative inline-flex shrink-0 cursor-pointer items-center">
+					<input type="checkbox" class="peer sr-only" bind:checked={chat} />
+					<span class="h-7 w-12 rounded-full bg-[#d8ddd4] transition peer-checked:bg-[#5c9b19] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5c9b19]/40 after:absolute after:left-0.75 after:top-0.75 after:h-5.5 after:w-5.5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"></span>
 				</label>
 			</div>
 

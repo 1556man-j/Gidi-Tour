@@ -2,7 +2,7 @@
 	import { reveal } from '$lib/utils/reveal';
 	import { FileText, CreditCard, UserCheck, AlertCircle, ChevronRight } from 'lucide-svelte';
 
-	const lastUpdated = '21 September 2026';
+	const lastUpdated = '16 December 2026';
 </script>
 
 <svelte:head>
@@ -50,7 +50,7 @@
 	</section>
 
 	<section class="bg-white px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-		<div class="mx-auto max-w-250" use:reveal>
+		<div class="mx-auto max-w-250" >
 			<div class="grid gap-5 md:grid-cols-3">
 				<div class="rounded-3xl bg-[#f7f3ea] p-6">
 					<FileText class="h-7 w-7 text-[#5C9B19]" />
@@ -204,6 +204,36 @@
 						applicable to your booking will be the version provided or made available when you book,
 						subject to any changes required by law.
 					</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">12. Eligibility and account information</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">You must be at least 18 years old to create an account or make a booking in your own name. If an experience permits a minor to attend, the minor must be booked and accompanied or supervised by a responsible adult as required by the experience provider and local law. You must provide accurate account and booking information and keep your sign-in details secure.</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">13. Guides, suppliers and local providers</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">Some experiences are delivered with independent guides, operators or other local suppliers. Their role and the party responsible for delivering your experience will be described in the booking information where relevant. We take reasonable care in selecting partners, but third-party providers may have their own operational requirements and safety instructions. Nothing in these terms removes any responsibility or consumer right that the law places on Gidi Tour.</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">14. Payments and currency</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">The currency, total price, taxes and any additional charges applicable to your purchase will be shown at checkout before you confirm payment. If your card or bank account uses another currency, your bank or payment provider may apply its own exchange rate or conversion fee. Those charges are outside Gidi Tour's control.</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">15. Gift cards</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">Gift cards are digital products delivered to the email address supplied at purchase. Unless a different period is clearly stated at checkout, a gift card is valid for 12 months from the date of issue. Gift cards can be redeemed only against eligible Gidi Tour experiences, tours or store items described at checkout; they cannot be used to buy another gift card. Gift cards are not redeemable for cash except where required by law. Keep the gift card code secure: Gidi Tour may be unable to replace value used by someone who obtained the code, except where the law requires otherwise. Refunds for gift cards are subject to the gift card and refund terms and applicable consumer law; statutory cancellation rights are not excluded.</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">16. Payments and communication through Gidi Tour</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">For your protection, booking payments must be made through the payment methods provided by Gidi Tour. Do not send money directly to a guide or supplier in response to a request made through Gidi Tour unless the booking page expressly says otherwise. Report suspicious payment requests to support@giditour.com. Do not use messages to share unlawful, abusive, fraudulent or harmful content.</p>
+				</section>
+
+				<section>
+					<h2 class="text-2xl font-bold">17. Complaints and governing law</h2>
+					<p class="mt-4 leading-7 text-[#17200f]/65">If something goes wrong, contact support@giditour.com with your booking reference and details of the issue so we can try to resolve it. These terms are governed by the laws of England and Wales, and the courts of England and Wales will have jurisdiction, except that consumers resident elsewhere may benefit from mandatory protections and rights to bring proceedings in their country of residence. Nothing in these terms limits mandatory consumer rights.</p>
 				</section>
 
 				<section class="rounded-[28px] bg-[#f7f3ea] p-7 sm:p-9">

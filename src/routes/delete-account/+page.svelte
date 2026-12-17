@@ -54,7 +54,9 @@
 			<ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#17200f]/70">
 				<li>Your profile, photo, phone number, address, emergency contact and travel notes are deleted.</li>
 				<li>Your chats with guides are deleted. If you are a guide, your guide profile is removed.</li>
-				<li>Past bookings and orders are kept for accounting and tax, but your name, contact details and notes are removed from them.</li>
+				<li>Past bookings and orders are kept for accounting, tax, fraud prevention and legal compliance where required. We restrict or remove identifying details where we can.</li>
+				<li>Unused gift cards or outstanding balances may need to be reviewed before deletion. Deleting your account does not automatically convert a gift card into cash or cancel an outstanding booking.</li>
+				<li>Some transaction, safety or dispute records may be retained for the period required by law or reasonably needed to establish or defend legal claims.</li>
 				<li>This cannot be undone.</li>
 				<li>If you have an upcoming paid trip, <a href="/contact" class="font-semibold text-[#5C9B19]">contact us</a> first so we can look after it.</li>
 			</ul>

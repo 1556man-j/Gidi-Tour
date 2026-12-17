@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { reveal } from '$lib/utils/reveal';
 	import { Cookie, Settings2, BarChart3, ShieldCheck, ChevronRight } from 'lucide-svelte';
-	const lastUpdated = '21 September 2026';
+	const lastUpdated = '16 December 2026';
 </script>
 
 <svelte:head>
@@ -134,17 +134,14 @@
 				<section>
 					<h2 class="text-2xl font-bold">4. Third-party cookies</h2>
 					<p class="mt-4 leading-7 text-[#17200f]/65">
-						Some services integrated into our website may set their own cookies or similar
-						technologies. These may include analytics, payment, booking or other technology
-						providers. Their use of information is governed by their own privacy policies.
+						Optional analytics may be provided by Google Analytics after you consent. The live customer-support chat is provided by Tawk.to and is loaded only if you enable the Live chat option in cookie preferences. Payment, authentication and other essential service providers may also use technologies needed to complete a transaction or provide a feature you request. Their processing is governed by their own privacy information.
 					</p>
 				</section>
 
 				<section>
 					<h2 class="text-2xl font-bold">5. Managing cookies</h2>
 					<p class="mt-4 leading-7 text-[#17200f]/65">
-						You can manage cookies through your browser settings. Depending on your location, we may
-						also provide a cookie preference mechanism on the website for optional cookies.
+						You can manage optional analytics and live-chat technologies through the cookie preference mechanism on this website. You can reopen it using the Cookie settings link where available. You can also manage or clear cookies through your browser settings. Withdrawing consent does not affect processing that took place before withdrawal.
 					</p>
 					<p class="mt-4 leading-7 text-[#17200f]/65">
 						Blocking necessary cookies may affect how parts of the website work.
